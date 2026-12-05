@@ -51,6 +51,13 @@ export type CompReg={
   members:string
   ts:number
 }
+export type Proposal={
+  id:string
+  topic:string
+  name:string
+  message:string
+  ts:number
+}
 export type DB={
   intro:string
   info:{sports:string;jallosh:string;competitions:string}
@@ -60,6 +67,7 @@ export type DB={
   team:Member[]
   regs:Reg[]
   compRegs:CompReg[]
+  proposals:Proposal[]
 }
 const KEY='src-db-v1'
 const seedSports:Item[]=[
@@ -356,7 +364,7 @@ info:{
 sports:seedSports,
 jallosh:seedJallosh,
 competitions:seedCompetitions,
-team:seedTeam,regs:[],compRegs:[]}
+team:seedTeam,regs:[],compRegs:[],proposals:[]}
 function load():DB{
   try{
     const s=localStorage.getItem(KEY)
@@ -377,7 +385,8 @@ function load():DB{
         jallosh:mergeItems(parsed.jallosh,seedJallosh),
         competitions:Array.isArray(parsed.competitions)&&parsed.competitions.length?parsed.competitions:seed.competitions,
         team:Array.isArray(parsed.team)&&parsed.team.length?parsed.team:seedTeam,
-        compRegs:Array.isArray(parsed.compRegs)?parsed.compRegs:[]
+        compRegs:Array.isArray(parsed.compRegs)?parsed.compRegs:[],
+        proposals:Array.isArray(parsed.proposals)?parsed.proposals:[]
       }
     }
   }catch{}

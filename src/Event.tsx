@@ -1,48 +1,52 @@
 import {FormEvent,useEffect,useMemo,useState} from 'react'
-import {motion} from 'motion/react'
+import {motion,useReducedMotion} from 'motion/react'
 import {Item,setDB,useDB} from './store'
+import {Reveal} from './Reveal'
+
+const EASE:[number,number,number,number]=[0.22,1,0.36,1]
 
 const FAQS:{sports:{q:string;a:string}[];jallosh:{q:string;a:string}[]}={
   sports:[
     {
-      q:'Do I need to bring my institute ID card on match day?',
-      a:'Yes. Every registered player must carry their valid Institute ID card during ground check-in 30 minutes prior to fixture kick-off.'
+      q:'Do we need college ID cards on match day?',
+      a:'Yes. Every player needs their valid student ID card when checking in 30 minutes before kick-off.'
     },
     {
-      q:'Can students from different departments form one team?',
-      a:'Yes, unless a fixture is explicitly marked inter-department. Check the Explore modal for squad composition rules per sport.'
+      q:'Can students from different classes or departments play together?',
+      a:'Yes, unless a tournament bracket is marked inter-department. Open the Details modal on any sport for team composition notes.'
     },
     {
-      q:'What happens if a match is delayed due to weather?',
-      a:'Revised floodlit schedules and turf allocations are sent directly to registered team leaders via email and posted on the SRC notice desk.'
+      q:'What happens if weather interrupts a match?',
+      a:'Updated evening schedules and court changes are emailed to team captains and posted at the SRC sports desk.'
     },
     {
-      q:'Are sports kits and equipment provided?',
-      a:'Match balls, shuttlecocks, nets, chess boards, and timers are provided by SRC. Players must bring their own racquets, non-marking shoes, and personal protective gear.'
+      q:'What gear do we need to bring?',
+      a:'Balls, shuttlecocks, nets, and chess boards are provided. Players should bring their own racquets, non-marking court shoes, and personal kits.'
     }
   ],
   jallosh:[
     {
-      q:'How do we submit audio tracks or stage scripts?',
-      a:'Once registered, you will receive a confirmation email link to upload MP3 backing tracks, script synopses, or lighting cues at least 24 hours before Round 1.'
+      q:'Where do we send audio tracks or scripts?',
+      a:'After registering, we email a submission link for MP3 backing tracks, scripts, and lighting cues at least a day before prelims.'
     },
     {
-      q:'Can a participant perform in more than one Jallosh event?',
-      a:'Yes, you may enter multiple categories provided your audition and finale call times do not clash.'
+      q:'Can I take part in more than one Jallosh event?',
+      a:'Yes, you are welcome to join multiple events as long as your stage call times do not overlap.'
     },
     {
-      q:'What technical gear is available on the Mainstage?',
-      a:'Main Amphitheatre and Auditorium stages include wireless handheld/headset mics, stage monitors, drum kit, basic guitar/bass amps, and programmable DMX lighting.'
+      q:'What equipment is provided on stage?',
+      a:'The amphitheatre and auditorium stages include mics, monitors, a standard drum kit, basic amps, and stage lighting.'
     },
     {
-      q:'Are props and special effects allowed?',
-      a:'Portable hand props are welcome. Open flames, pyrotechnics, water, confetti cannons, or anything that damages the stage floor are strictly prohibited.'
+      q:'Are props allowed?',
+      a:'Handheld props are fine. Open flames, water, confetti cannons, or anything that stains the stage floor are not permitted.'
     }
   ]
 }
 
 export default function Event({kind}:{kind:'sports'|'jallosh'}){
   const db=useDB()
+  const reduce=useReducedMotion()
   const items=db[kind]
   const [cat,setCat]=useState('All')
   const [query,setQuery]=useState('')
@@ -55,9 +59,7 @@ export default function Event({kind}:{kind:'sports'|'jallosh'}){
   const isSports=kind==='sports'
   const title=isSports?'Sports Arena':'Jallosh'
   const titleAccent=isSports?'3.0':'2k26'
-  const kicker=isSports?'SRC ATHLETICS • INTER-CAMPUS TOURNAMENT':'SRC CULTURAL FEST • STAGE & ARTS'
-  const accentClass=isSports?'cmp-acc-amber':'cmp-acc-purple'
-  const themeClass=isSports?'cmp-theme-sports':'cmp-theme-jallosh'
+  const eyebrow=isSports?'Annual Athletics & Turf Meet':'Annual Cultural Festival'
   const prefix=isSports?'SRC-SA':'SRC-JL'
 
   useEffect(()=>{
@@ -82,14 +84,14 @@ export default function Event({kind}:{kind:'sports'|'jallosh'}){
 
   const categories=useMemo(()=>{
     const set=new Set<string>()
-    items.forEach(i=>set.add(i.category||(isSports?'General Sport':'Showcase')))
+    items.forEach(i=>set.add(i.category||(isSports?'Sports':'Showcase')))
     return ['All',...Array.from(set)]
   },[items,isSports])
 
   const counts=useMemo(()=>{
     const map:Record<string,number>={All:items.length}
     for(const i of items){
-      const c=i.category||(isSports?'General Sport':'Showcase')
+      const c=i.category||(isSports?'Sports':'Showcase')
       map[c]=(map[c]||0)+1
     }
     return map
@@ -101,7 +103,7 @@ export default function Event({kind}:{kind:'sports'|'jallosh'}){
   const filtered=useMemo(()=>{
     const q=query.trim().toLowerCase()
     return items.filter(i=>{
-      const c=i.category||(isSports?'General Sport':'Showcase')
+      const c=i.category||(isSports?'Sports':'Showcase')
       if(cat!=='All'&&c!==cat)return false
       if(!q)return true
       return (
@@ -150,81 +152,49 @@ export default function Event({kind}:{kind:'sports'|'jallosh'}){
   }
 
   return (
-    <motion.main className={`cmp-page ${themeClass}`} initial={{opacity:0}} animate={{opacity:1}}>
-      {/* Hero Banner */}
-      <section className="cmp-hero">
-        <div className="cmp-grid-bg" aria-hidden="true"/>
-        <div className="cmp-orb cmp-orb-a" aria-hidden="true"/>
-        <div className="cmp-orb cmp-orb-b" aria-hidden="true"/>
-
-        <div className="cmp-hero-inner">
-          <div className="cmp-kicker">
-            <span className="cmp-dot"/>
-            <span>{kicker}</span>
-          </div>
-          <h1>
-            {title} <span className="cmp-glow">{titleAccent}</span>
-          </h1>
-          <p className="cmp-hero-lead">{db.info[kind]}</p>
-
-          <div className="cmp-hero-actions">
-            <a
-              className="cmp-btn-primary"
-              href="#evt-tracks"
-              onClick={e=>{e.preventDefault();document.getElementById('evt-tracks')?.scrollIntoView({behavior:'smooth'})}}
-            >
-              {isSports?'Explore Sports':'Explore Lineup'}
-            </a>
-            <button type="button" className="cmp-btn-ghost" onClick={()=>openRegister(null)}>
-              Quick Register
-            </button>
-          </div>
-
-          <div className="cmp-stats" role="list" aria-label={`${title} highlights`}>
-            <div className="cmp-stat" role="listitem">
-              <span className="cmp-stat-val">₹{totalPool.toLocaleString('en-IN')}+</span>
-              <span className="cmp-stat-lbl">Prize &amp; Trophy Pool</span>
-            </div>
-            <div className="cmp-stat" role="listitem">
-              <span className="cmp-stat-val">{items.length}</span>
-              <span className="cmp-stat-lbl">{isSports?'Active Sports':'Stage Events'}</span>
-            </div>
-            <div className="cmp-stat" role="listitem">
-              <span className="cmp-stat-val">{Math.max(1,categories.length-1)}</span>
-              <span className="cmp-stat-lbl">Categories</span>
-            </div>
-            <div className="cmp-stat" role="listitem">
-              <span className="cmp-stat-val">{regCount}</span>
-              <span className="cmp-stat-lbl">Registered Entries</span>
-            </div>
-          </div>
+    <motion.main className="ed-page" initial={{opacity:0}} animate={{opacity:1}}>
+      {/* Editorial Header */}
+      <header className="ed-head">
+        <div>
+          <Reveal immediate delay={0}><p className="eyebrow">{eyebrow}</p></Reveal>
+          <Reveal immediate delay={0.07}><h1>{title} <em>{titleAccent}</em></h1></Reveal>
+          <Reveal immediate delay={0.14}><p className="lead">{db.info[kind]}</p></Reveal>
+          <Reveal immediate delay={0.2}>
+            <p className="ed-summary">
+              {items.length} {isSports?'sports':'events'} · ₹{totalPool.toLocaleString('en-IN')} prize pool · {regCount} {regCount===1?'entry':'entries'} so far
+            </p>
+          </Reveal>
         </div>
-      </section>
+        <div className="ed-head-actions">
+          <button type="button" className="btn" onClick={()=>openRegister(null)}>
+            {isSports?'Register for a sport':'Register an act'}
+          </button>
+        </div>
+      </header>
 
-      {/* Filter & Photo Cards Grid */}
-      <section id="evt-tracks" className="cmp-shell">
-        <div className="cmp-controls">
-          <div className="cmp-cats" role="tablist" aria-label="Event categories">
+      {/* Filter & Photo Grid */}
+      <section className="ed-section">
+        <div className="ed-toolbar">
+          <div className="ed-tabs" role="tablist" aria-label="Categories">
             {categories.map(c=>(
               <button
                 key={c}
                 type="button"
                 role="tab"
                 aria-selected={cat===c}
-                className={cat===c?'cmp-chip on':'cmp-chip'}
+                className={cat===c?'ed-tab on':'ed-tab'}
                 onClick={()=>setCat(c)}
               >
-                <span>{c}</span>
-                <small>{counts[c]||0}</small>
+                {c} <span>{counts[c]||0}</span>
               </button>
             ))}
           </div>
 
-          <div className="cmp-filters-right">
+          <div className="ed-filters">
             <input
               type="search"
-              className="cmp-search"
-              placeholder={isSports?'Search sport, venue, or format...':'Search dance, music, drama...'}
+              className="ed-search"
+              placeholder={isSports?'Search sports or venues...':'Search events...'}
               aria-label="Search events"
               value={query}
               onChange={e=>setQuery(e.target.value)}
@@ -233,62 +203,54 @@ export default function Event({kind}:{kind:'sports'|'jallosh'}){
         </div>
 
         {filtered.length?(
-          <div className="cmp-grid">
+          <div className="ed-grid">
             {filtered.map((item,idx)=>{
-              const itemCat=item.category||(isSports?'General Sport':'Showcase')
-              const itemVenue=item.venue||(isSports?'Main Campus Ground':'Main Auditorium')
-              const itemPrize=item.prize||'Trophy & Merit'
-              const itemSize=item.teamSize||'Squad / Solo'
-              const itemRounds=item.rounds||2
+              const itemCat=item.category||(isSports?'Sport':'Showcase')
+              const itemVenue=item.venue||(isSports?'Main Ground':'Auditorium')
+              const colDelay=(idx%3)*0.08
               return (
                 <motion.article
-                  key={item.id}
-                  className={`cmp-card evt-card ${accentClass}`}
-                  initial={{opacity:0,y:14}}
-                  animate={{opacity:1,y:0}}
-                  transition={{duration:0.28,delay:Math.min(idx*0.04,0.24)}}
+                  key={`${kind}-${item.id}`}
+                  className="ed-card ed-photo-card"
+                  initial={reduce?undefined:{opacity:0,y:26}}
+                  whileInView={{opacity:1,y:0}}
+                  viewport={{once:true,amount:0.05}}
+                  transition={{duration:0.55,delay:colDelay,ease:EASE}}
                 >
-                  <div className="evt-media">
+                  <div className="ed-photo">
                     {item.image?(
                       <img src={item.image} alt={`${item.name} — ${title}`} loading="lazy"/>
                     ):(
-                      <div className="evt-media-fallback" aria-hidden="true">
-                        <span>{item.name.slice(0,2).toUpperCase()}</span>
+                      <div className="ed-photo-fallback" aria-hidden="true">
+                        <span>{item.name.slice(0,2)}</span>
                       </div>
                     )}
-                    <div className="evt-media-scrim" aria-hidden="true"/>
-                    <div className="evt-media-badges">
-                      <span className="cmp-cat-tag">{itemCat}</span>
-                      <span className="cmp-mode-tag">{itemVenue}</span>
-                    </div>
                   </div>
 
-                  <div className="evt-card-content">
-                    <div className="cmp-card-body">
+                  <div className="ed-photo-body">
+                    <div>
+                      <div className="ed-card-kicker">
+                        <span>{itemCat}</span>
+                        <span>{itemVenue}</span>
+                      </div>
                       <h2>{item.name}</h2>
-                      <p className="cmp-subtitle">{item.subtitle||(isSports?'Championship Bracket':'Live Stage Showcase')}</p>
-                      <p className="cmp-summary">{item.desc}</p>
+                      <p className="ed-subtitle">{item.subtitle||(isSports?'Tournament':'Stage event')}</p>
+                      <p className="ed-desc">{item.desc}</p>
                     </div>
 
-                    <div className="cmp-meta-bar">
-                      <div className="cmp-prize-pill">
-                        <span>{isSports?'PRIZE POOL':'AWARD POOL'}</span>
-                        <strong>{itemPrize}</strong>
+                    <div>
+                      <div className="ed-card-meta">
+                        <strong>{item.prize||'Trophy & Merit'}</strong>
+                        <span>{item.teamSize||'Open'} · {item.rounds||2} rounds</span>
                       </div>
-                      <div className="cmp-meta-mini">
-                        <span>{itemSize}</span>
-                        <span>•</span>
-                        <span>{itemRounds} Rounds</span>
+                      <div className="ed-card-actions">
+                        <button type="button" className="ed-btn-sec" onClick={()=>setDetail(item)}>
+                          Details
+                        </button>
+                        <button type="button" className="ed-btn-pri" onClick={()=>openRegister(item)}>
+                          Register
+                        </button>
                       </div>
-                    </div>
-
-                    <div className="cmp-card-actions">
-                      <button type="button" className="cmp-btn-outline" onClick={()=>setDetail(item)}>
-                        Explore
-                      </button>
-                      <button type="button" className="cmp-btn-fill" onClick={()=>openRegister(item)}>
-                        Register
-                      </button>
                     </div>
                   </div>
                 </motion.article>
@@ -296,118 +258,91 @@ export default function Event({kind}:{kind:'sports'|'jallosh'}){
             })}
           </div>
         ):(
-          <div className="cmp-empty">
-            <p>No {isSports?'sports':'events'} matched your filter.</p>
-            <button type="button" className="cmp-btn-outline" onClick={()=>{setCat('All');setQuery('')}}>
-              Reset filters
+          <div className="ed-empty">
+            <p>No {isSports?'sports':'events'} match your search.</p>
+            <button type="button" className="ed-btn-sec" onClick={()=>{setCat('All');setQuery('')}}>
+              Show all
             </button>
           </div>
         )}
       </section>
 
-      {/* 3-Step Pipeline */}
-      <section className="cmp-shell cmp-pipeline-wrap">
-        <div className="cmp-section-head">
-          <span className="cmp-tag">HOW IT WORKS</span>
-          <h2>{isSports?'From Registration to Match Day':'From Auditions to the Mainstage'}</h2>
+      {/* Guidelines FAQ */}
+      <section className="ed-section ed-faq-section">
+        <div className="ed-faq-intro">
+          <Reveal delay={0}><p className="eyebrow">Match &amp; Stage Notes</p></Reveal>
+          <Reveal delay={0.07}><h2>Common questions</h2></Reveal>
+          <Reveal delay={0.14}><p className="muted">Quick answers before you lock in your entry.</p></Reveal>
         </div>
-        <div className="cmp-pipeline">
-          <div className="cmp-step">
-            <span className="cmp-step-num">01</span>
-            <h3>{isSports?'Lock Your Squad Entry':'Register Your Act'}</h3>
-            <p>Choose your {isSports?'sport':'performance'}, submit participant details, and receive your instant <code>{prefix}</code> entry code.</p>
-          </div>
-          <div className="cmp-step">
-            <span className="cmp-step-num">02</span>
-            <h3>{isSports?'Fixtures & Ground Reporting':'Screening & Sound Check'}</h3>
-            <p>{isSports?'Receive official match pools and turf timings by email; report 30 minutes early with your ID.':'Complete Round 1 screening and submit backing audio or script cues with the stage crew.'}</p>
-          </div>
-          <div className="cmp-step">
-            <span className="cmp-step-num">03</span>
-            <h3>{isSports?'Floodlit Finals & Trophies':'Spotlight Grand Finale'}</h3>
-            <p>{isSports?'Battle through knockouts to claim the championship trophy, medals, and cash awards.':'Perform under full concert production in front of celebrity & faculty judges.'}</p>
-          </div>
-        </div>
-      </section>
 
-      {/* FAQ Accordion */}
-      <section className="cmp-shell cmp-faq-wrap">
-        <div className="cmp-section-head">
-          <span className="cmp-tag">GUIDELINES</span>
-          <h2>Frequently Asked Questions</h2>
-        </div>
-        <div className="cmp-faq-list">
+        <div className="ed-faq-list">
           {FAQS[kind].map((f,i)=>{
             const isOpen=openFaq===i
             return (
-              <div key={f.q} className={isOpen?'cmp-faq-item open':'cmp-faq-item'}>
+              <div key={f.q} className="ed-faq-item">
                 <button
                   type="button"
-                  className="cmp-faq-q"
+                  className="ed-faq-q"
                   aria-expanded={isOpen}
                   onClick={()=>setOpenFaq(isOpen?null:i)}
                 >
                   <span>{f.q}</span>
-                  <span className="cmp-faq-icon" aria-hidden="true">{isOpen?'−':'+'}</span>
+                  <span aria-hidden="true">{isOpen?'−':'+'}</span>
                 </button>
-                {isOpen&&<p className="cmp-faq-a">{f.a}</p>}
+                {isOpen&&<p className="ed-faq-a">{f.a}</p>}
               </div>
             )
           })}
         </div>
       </section>
 
-      {/* Explore Detail Modal */}
+      {/* Details Modal */}
       {detail&&(
-        <div className="cmp-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="evt-detail-title" onClick={()=>setDetail(null)}>
-          <div className={`cmp-modal ${accentClass}`} onClick={e=>e.stopPropagation()}>
-            <div className="cmp-modal-head">
+        <div className="ed-backdrop" role="dialog" aria-modal="true" aria-labelledby="ev-detail-title" onClick={()=>setDetail(null)}>
+          <div className="ed-modal" onClick={e=>e.stopPropagation()}>
+            <div className="ed-modal-head">
               <div>
-                <div className="cmp-badges">
-                  <span className="cmp-cat-tag">{detail.category||(isSports?'Sport':'Showcase')}</span>
-                  <span className="cmp-mode-tag">{detail.venue||'Main Campus'}</span>
-                  {detail.deadline&&<span className="cmp-mode-tag">Deadline: {detail.deadline}</span>}
-                </div>
-                <h2 id="evt-detail-title">{detail.name}</h2>
-                <p className="cmp-subtitle">{detail.subtitle||detail.desc}</p>
+                <p className="eyebrow">{detail.category||(isSports?'Sport':'Showcase')} · {detail.venue||'Campus'}</p>
+                <h2 id="ev-detail-title">{detail.name}</h2>
+                <p className="ed-subtitle">{detail.subtitle||detail.desc}</p>
               </div>
-              <button type="button" className="cmp-close" aria-label="Close details" onClick={()=>setDetail(null)}>✕</button>
+              <button type="button" className="ed-close" aria-label="Close details" onClick={()=>setDetail(null)}>✕</button>
             </div>
 
             {detail.image&&(
-              <div className="evt-modal-banner">
+              <div className="ed-modal-banner">
                 <img src={detail.image} alt={detail.name}/>
               </div>
             )}
 
-            <div className="cmp-modal-grid">
-              <div className="cmp-modal-main">
+            <div className="ed-modal-grid">
+              <div className="ed-modal-main">
                 <section>
-                  <h3>Format &amp; Overview</h3>
+                  <h3>Format &amp; overview</h3>
                   <p>{detail.overview||detail.desc}</p>
                 </section>
                 <section>
-                  <h3>Rules &amp; Guidelines</h3>
-                  <ul>{(detail.rules||['Valid institute ID required for all participants','Schedule and reporting details will be sent via email']).map(r=><li key={r}>{r}</li>)}</ul>
+                  <h3>Rules &amp; guidelines</h3>
+                  <ul>{(detail.rules||['Valid student ID required on event day','Reporting timings will be shared via email']).map(r=><li key={r}>{r}</li>)}</ul>
                 </section>
               </div>
 
-              <aside className="cmp-modal-side">
-                <div className="cmp-side-box">
-                  <span className="cmp-tag">PRIZE BREAKDOWN</span>
-                  <div className="cmp-side-prize">{detail.prize||'Trophy & Merit'}</div>
-                  <ul>{(detail.prizesSplit||['1st Place: Winner Trophy + Award','2nd Place: Runner-up Medals']).map(p=><li key={p}>{p}</li>)}</ul>
+              <aside className="ed-modal-side">
+                <div className="ed-side-card">
+                  <p className="eyebrow">Prizes</p>
+                  <div className="ed-side-prize">{detail.prize||'Trophy & Merit'}</div>
+                  <ul>{(detail.prizesSplit||['Winners: Trophy & Award','Runners-up: Medals']).map(p=><li key={p}>{p}</li>)}</ul>
                 </div>
-                <div className="cmp-side-box">
-                  <span className="cmp-tag">EVENT SPECS</span>
-                  <dl className="cmp-side-dl">
-                    <div><dt>Participation</dt><dd>{detail.teamSize||'Solo / Team'}</dd></div>
-                    <div><dt>Rounds</dt><dd>{detail.rounds||2} Stages</dd></div>
-                    <div><dt>Venue</dt><dd>{detail.venue||'Campus Arena'}</dd></div>
-                    <div><dt>Reg. Closes</dt><dd>{detail.deadline||'18 Dec 2026'}</dd></div>
+                <div className="ed-side-card">
+                  <p className="eyebrow">Schedule &amp; venue</p>
+                  <dl className="ed-side-dl">
+                    <div><dt>Squad / format</dt><dd>{detail.teamSize||'Solo / Team'}</dd></div>
+                    <div><dt>Rounds</dt><dd>{detail.rounds||2} stages</dd></div>
+                    <div><dt>Venue</dt><dd>{detail.venue||'Main Campus'}</dd></div>
+                    <div><dt>Closes</dt><dd>{detail.deadline||'18 Dec 2026'}</dd></div>
                   </dl>
                 </div>
-                <button type="button" className="cmp-btn-fill cmp-full" onClick={()=>openRegister(detail)}>
+                <button type="button" className="ed-btn-pri ed-full" onClick={()=>openRegister(detail)}>
                   Register for {detail.name}
                 </button>
               </aside>
@@ -418,46 +353,46 @@ export default function Event({kind}:{kind:'sports'|'jallosh'}){
 
       {/* Registration Modal */}
       {regOpen&&(
-        <div className="cmp-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="evt-reg-title" onClick={()=>setRegOpen(false)}>
-          <div className={`cmp-modal cmp-modal-narrow ${accentClass}`} onClick={e=>e.stopPropagation()}>
-            <div className="cmp-modal-head">
+        <div className="ed-backdrop" role="dialog" aria-modal="true" aria-labelledby="ev-reg-title" onClick={()=>setRegOpen(false)}>
+          <div className="ed-modal ed-modal-narrow" onClick={e=>e.stopPropagation()}>
+            <div className="ed-modal-head">
               <div>
-                <span className="cmp-tag">{title.toUpperCase()} PORTAL</span>
-                <h2 id="evt-reg-title">{confirmed?'Entry Confirmed':'Register Participant'}</h2>
+                <p className="eyebrow">{title} {titleAccent}</p>
+                <h2 id="ev-reg-title">{confirmed?'Entry confirmed':'Register participant'}</h2>
               </div>
-              <button type="button" className="cmp-close" aria-label="Close registration" onClick={()=>setRegOpen(false)}>✕</button>
+              <button type="button" className="ed-close" aria-label="Close registration" onClick={()=>setRegOpen(false)}>✕</button>
             </div>
 
             {confirmed?(
-              <div className="cmp-confirmed">
+              <div className="ed-confirmed">
                 <p><strong>{confirmed.name}</strong> is registered for <strong>{confirmed.item}</strong>.</p>
-                <div className="cmp-team-id-box">
-                  <span>YOUR ENTRY PASS ID</span>
+                <div className="ed-id-box">
+                  <span>Entry pass code</span>
                   <strong>{confirmed.passId}</strong>
                 </div>
-                <p className="muted">Our coordinating team will confirm fixture timings by email. You can also view entries in Admin.</p>
-                <div className="cmp-card-actions">
-                  <button type="button" className="cmp-btn-outline" onClick={()=>setConfirmed(null)}>Register Another</button>
-                  <button type="button" className="cmp-btn-fill" onClick={()=>setRegOpen(false)}>Done</button>
+                <p className="muted">Our coordinators will send reporting timings by email.</p>
+                <div className="ed-card-actions">
+                  <button type="button" className="ed-btn-sec" onClick={()=>setConfirmed(null)}>Register another</button>
+                  <button type="button" className="ed-btn-pri" onClick={()=>setRegOpen(false)}>Done</button>
                 </div>
               </div>
             ):(
-              <form className="cmp-reg-form" onSubmit={handleRegister}>
+              <form className="ed-form" onSubmit={handleRegister}>
                 <label>
-                  Select {isSports?'Sport':'Event'}
+                  {isSports?'Sport':'Event'}
                   <select name="itemId" defaultValue={regTarget?.id||items[0]?.id} required>
                     {items.map(i=><option key={i.id} value={i.id}>{i.name} — {i.desc}</option>)}
                   </select>
                 </label>
                 <label>
-                  Full Name / Squad Captain
+                  Full name / captain
                   <input name="name" required autoComplete="name"/>
                 </label>
                 <label>
-                  Roll Number or Class
+                  Roll number or class
                   <input name="roll" required/>
                 </label>
-                <div className="cmp-form-row">
+                <div className="ed-form-row">
                   <label>
                     Email
                     <input name="email" type="email" required autoComplete="email"/>
@@ -467,7 +402,7 @@ export default function Event({kind}:{kind:'sports'|'jallosh'}){
                     <input name="phone" type="tel" pattern="[0-9+ ]{10,14}" title="10 to 14 digits" required autoComplete="tel"/>
                   </label>
                 </div>
-                <button className="cmp-btn-fill cmp-full" type="submit">Confirm Registration</button>
+                <button className="ed-btn-pri ed-full" type="submit">Confirm registration</button>
               </form>
             )}
           </div>

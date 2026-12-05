@@ -82,7 +82,7 @@ function Team(){
     <form className="line" onSubmit={add}><input name="n" placeholder="Name" required/><input name="o" placeholder="Post" required/><input name="p" type="file" accept="image/*"/><button>Add member</button></form></div>
 }
 function Regs(){
-  const {regs,compRegs}=useDB()
+  const {regs,compRegs,proposals}=useDB()
   const csv=()=>{const q=(s:string)=>`"${s.replace(/"/g,'""')}"`;const rows=[['Event','Item','Name','Roll','Email','Phone','Time'],...regs.map(r=>[r.event,r.item,r.name,r.roll,r.email,r.phone,new Date(r.ts).toLocaleString()])]
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='registrations.csv';a.click()}
   const compCsv=()=>{const q=(s:string)=>`"${s.replace(/"/g,'""')}"`;const rows=[['TeamID','Competition','TeamName','Leader','Roll','Email','Phone','Members','Time'],...compRegs.map(r=>[r.teamId,r.compTitle,r.teamName,r.leaderName,r.roll,r.email,r.phone,r.members,new Date(r.ts).toLocaleString()])]
@@ -93,7 +93,10 @@ function Regs(){
     {compRegs.map(r=><tr key={r.id}><td>{r.teamId}</td><td>{r.compTitle}</td><td>{r.teamName}</td><td>{r.leaderName}</td><td>{r.roll}</td><td>{r.email}</td><td>{r.phone}</td><td>{r.members||'—'}</td><td><button onClick={()=>setDB(d=>({...d,compRegs:d.compRegs.filter(x=>x.id!==r.id)}))}>Delete</button></td></tr>)}</tbody></table></div>
     <p style={{marginTop:'2rem'}}>{regs.length} sports &amp; cultural registrations <button onClick={csv} disabled={!regs.length}>Download CSV</button></p>
     <div className="scroll"><table><thead><tr><th>Event</th><th>Item</th><th>Name</th><th>Roll</th><th>Email</th><th>Phone</th><th></th></tr></thead><tbody>
-    {regs.map(r=><tr key={r.id}><td>{r.event==='sports'?'Sports Arena':'Jallosh'}</td><td>{r.item}</td><td>{r.name}</td><td>{r.roll}</td><td>{r.email}</td><td>{r.phone}</td><td><button onClick={()=>setDB(d=>({...d,regs:d.regs.filter(x=>x.id!==r.id)}))}>Delete</button></td></tr>)}</tbody></table></div></div>
+    {regs.map(r=><tr key={r.id}><td>{r.event==='sports'?'Sports Arena':'Jallosh'}</td><td>{r.item}</td><td>{r.name}</td><td>{r.roll}</td><td>{r.email}</td><td>{r.phone}</td><td><button onClick={()=>setDB(d=>({...d,regs:d.regs.filter(x=>x.id!==r.id)}))}>Delete</button></td></tr>)}</tbody></table></div>
+    <p style={{marginTop:'2rem'}}>{proposals.length} student proposals &amp; helpdesk notes</p>
+    <div className="scroll"><table><thead><tr><th>Topic</th><th>Name</th><th>Message</th><th>Time</th><th></th></tr></thead><tbody>
+    {proposals.map(p=><tr key={p.id}><td>{p.topic}</td><td>{p.name}</td><td>{p.message}</td><td>{new Date(p.ts).toLocaleString()}</td><td><button onClick={()=>setDB(d=>({...d,proposals:d.proposals.filter(x=>x.id!==p.id)}))}>Delete</button></td></tr>)}</tbody></table></div></div>
 }
 export default function Admin(){
   const db=useDB(),[ok,setOk]=useState(sessionStorage.getItem('src-auth')==='1'),[tab,setTab]=useState('home'),[err,setErr]=useState('')

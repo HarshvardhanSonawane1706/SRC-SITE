@@ -32,7 +32,7 @@ export default function App(){
   return <>
     <header className="nav">
       <a className="brand" href="#/" onClick={()=>setMenuOpen(false)}>
-        <span className="brand-dot" aria-hidden="true"/>SRC
+        JIT <span>SRC</span>
       </a>
 
       <nav id="primary-nav" aria-label="Primary" className={menuOpen?'open':undefined}>
@@ -58,7 +58,7 @@ export default function App(){
         aria-controls="primary-nav"
         onClick={()=>setMenuOpen(o=>!o)}
       >
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
           {menuOpen?(
             <path d="M6 6l12 12M18 6L6 18"/>
           ):(
@@ -79,8 +79,18 @@ export default function App(){
 
     {r!=='/'&&<footer className="foot">
       <div className="foot-inner">
-        <div><strong>Students&apos; Representative Council</strong><span className="muted"> • Office of the Dean Student Affairs</span></div>
-        <div className="foot-links"><a href="#/">Home</a><a href="#/competitions">Competitions</a><a href="#/sports">Sports Arena</a><a href="#/jallosh">Jallosh</a><a href="#/team">Team</a><a href="#/admin">Admin</a></div>
+        <div>
+          <strong>Students&apos; Representative Council</strong>
+          <span className="muted"> — Jhulelal Institute of Technology</span>
+        </div>
+        <div className="foot-links">
+          <a href="#/">Home</a>
+          <a href="#/competitions">Competitions</a>
+          <a href="#/sports">Sports Arena</a>
+          <a href="#/jallosh">Jallosh</a>
+          <a href="#/team">Team</a>
+          <a href="#/admin">Admin</a>
+        </div>
       </div>
     </footer>}
   </>
